@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: #0B0B0C;
+  color: #F5F5F5;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-accent hover:bg-accent-hover text-white; }
+  .btn-secondary { @apply btn bg-surface border border-border hover:border-text-muted text-text; }
+  .btn-ghost { @apply btn hover:bg-surface text-text-muted hover:text-text; }
+  .btn-danger { @apply btn bg-danger/10 text-danger border border-danger/20 hover:bg-danger/20; }
+  .input { @apply w-full bg-surface border border-border rounded-lg px-3 py-2 text-sm text-text placeholder:text-text-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors; }
+  .label { @apply block text-xs font-medium text-text-muted mb-1.5 uppercase tracking-wide; }
+  .card { @apply bg-card border border-border rounded-lg shadow-soft; }
+  .badge { @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border; }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0B0B0C; }
+::-webkit-scrollbar-thumb { background: #27272A; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
