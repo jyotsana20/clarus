@@ -1,85 +1,125 @@
-# Clarus – Personal Decision Tracking Web Application
+# 🧭 Clarus – Personal Decision Tracking Web Application
 
-Clarus is a Java/Spring Boot backend for recording the decisions you make, the options you weighed,
-why you chose what you chose, and – later – how things actually turned out. Reviewing past decisions
-helps you learn from them.
+Clarus helps you record the decisions you make, the options you weighed, and why you chose what you chose. Later, you come back and record what actually happened, so you can compare your **expectation with reality** and learn from it.
 
-## Tech Stack
-Java 17 · Spring Boot 3 · Spring Data JPA · Hibernate · MySQL 8 · REST APIs · Postman · Maven
+Built with **Java, Spring Boot, Spring Data JPA, Hibernate and MySQL**, with a simple web interface and a complete REST API.
 
-## Features
-- Full CRUD REST API for decision records
-- Review workflow (`PATCH /{id}/review`) to log actual outcome, lessons learned and a 1–5 rating
-- Filtering by status / category, keyword search, pagination and sorting
-- Stats endpoint (count of decisions per status)
-- Bean Validation, consistent JSON error responses
-- Swagger UI, Postman collection, integration tests (H2), Docker support
+![Clarus home page](screenshots/home.png)
 
-## Project Structure
+## ✨ Features
+
+- **Add and manage decisions:** create, view, edit and delete decision records
+- **Record outcomes:** log what actually happened, lessons learned, and a 1–5 outcome rating
+- **Expectation vs. reality:** see what you expected next to the real result
+- **Search and filter:** by status, category or keyword, with pagination
+- **Review reminders:** decisions past their review date show a "Review due" badge
+- **Dashboard counts:** see how many decisions are in each stage
+- **Validation and clear errors:** helpful messages for bad input
+- **Responsive UI** with dark mode support, no Node.js or build step needed
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Language | Java 17 |
+| Framework | Spring Boot 3 |
+| Persistence | Spring Data JPA, Hibernate |
+| Database | MySQL 8 |
+| API | RESTful APIs, tested with Postman |
+| Frontend | HTML, CSS, JavaScript (served by Spring Boot) |
+| Build tool | Maven |
+| Testing | JUnit 5, MockMvc, H2 (in-memory) |
+
+## 📁 Project Structure
+
 ```
 clarus/
 ├── pom.xml
 ├── Dockerfile / docker-compose.yml
 ├── postman/Clarus.postman_collection.json
-└── src/main/java/com/clarus
-    ├── controller/   REST endpoints
-    ├── service/      business logic
-    ├── repository/   Spring Data JPA
-    ├── model/        JPA entity + enum
-    ├── dto/          request/response records
-    └── exception/    global error handling
+└── src/
+    ├── main/java/com/clarus/
+    │   ├── controller/   REST endpoints
+    │   ├── service/      business logic
+    │   ├── repository/   Spring Data JPA repositories
+    │   ├── model/        JPA entity and status enum
+    │   ├── dto/          request and response objects
+    │   └── exception/    global error handling
+    ├── main/resources/
+    │   ├── application.properties
+    │   └── static/       web UI (index.html, css/, js/)
+    └── test/             integration tests
 ```
 
-## Prerequisites
-- JDK 17+
-- Maven 3.8+
-- MySQL 8 (or Docker)
+## 🚀 Getting Started
 
-## Run locally
+### Prerequisites
+- JDK 17 or higher
+- Maven 3.8 or higher
+- MySQL 8
 
-### Option A – Docker (everything)
+### 1. Clone the repository
+```bash
+git clone https://github.com/jyotsana20/clarus.git
+cd clarus
+```
+
+### 2. Configure the database
+Make sure MySQL is running. The database `clarus_db` is created automatically.
+
+The app uses `root` / `root` by default. If your MySQL password is different, set it before running.
+
+**Windows (Command Prompt):**
+```cmd
+set DB_USERNAME=root
+set DB_PASSWORD=your_password
+```
+**Mac / Linux:**
+```bash
+export DB_USERNAME=root
+export DB_PASSWORD=your_password
+```
+Optional variables: `DB_HOST`, `DB_PORT`, `DB_NAME`, `SERVER_PORT`.
+
+### 3. Run the application
+```bash
+mvn spring-boot:run
+```
+
+### 4. Open it
+- **Web app:** http://localhost:8080
+- **API base URL:** http://localhost:8080/api/decisions
+
+### Run with Docker (optional)
 ```bash
 docker compose up --build
 ```
-API at http://localhost:8080
 
-### Option B – Local MySQL
-1. Make sure MySQL is running (the database `clarus_db` is auto-created).
-2. Set credentials if different from `root/root`:
-   ```bash
-   export DB_USERNAME=root
-   export DB_PASSWORD=yourpassword
-   # optional: DB_HOST, DB_PORT, DB_NAME
-   ```
-3. Start the app:
-   ```bash
-   mvn spring-boot:run
-   ```
-
-Tip: run only MySQL in Docker with `docker compose up -d mysql`, then `mvn spring-boot:run`.
-
-### Tests
+### Run the tests
 ```bash
 mvn test
 ```
-Tests use an in-memory H2 database – no MySQL needed.
+Tests use an in-memory H2 database, so MySQL is not needed.
 
-## API Reference
+## 📡 REST API
+
 Base URL: `http://localhost:8080/api/decisions`
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST   | `/api/decisions` | Create a decision |
-| GET    | `/api/decisions` | List (params: `status`, `category`, `keyword`, `page`, `size`, `sort`) |
-| GET    | `/api/decisions/{id}` | Get one decision |
-| PUT    | `/api/decisions/{id}` | Update a decision |
-| PATCH  | `/api/decisions/{id}/review` | Record outcome review |
-| DELETE | `/api/decisions/{id}` | Delete a decision |
-| GET    | `/api/decisions/stats` | Counts per status |
+| `POST` | `/api/decisions` | Create a decision |
+| `GET` | `/api/decisions` | List decisions (supports filters and paging) |
+| `GET` | `/api/decisions/{id}` | Get one decision |
+| `PUT` | `/api/decisions/{id}` | Update a decision |
+| `PATCH` | `/api/decisions/{id}/review` | Record the outcome |
+| `DELETE` | `/api/decisions/{id}` | Delete a decision |
+| `GET` | `/api/decisions/stats` | Count of decisions per status |
 
-Statuses: `PENDING`, `DECIDED`, `REVIEWED`, `REVERSED`.
+**Query parameters for `GET /api/decisions`:** `status`, `category`, `keyword`, `page`, `size`, `sort`
 
-### Example
+**Statuses:** `PENDING`, `DECIDED`, `REVIEWED`, `REVERSED`
+
+### Example: create a decision
 ```bash
 curl -X POST http://localhost:8080/api/decisions \
   -H "Content-Type: application/json" \
@@ -89,29 +129,63 @@ curl -X POST http://localhost:8080/api/decisions \
     "optionsConsidered": "Stay; Accept Pune offer; Freelance",
     "chosenOption": "Accept Pune offer",
     "rationale": "Better growth and mentorship",
-    "expectedOutcome": "Faster skill growth in 1 year",
+    "expectedOutcome": "Faster skill growth in one year",
     "confidenceLevel": 8,
-    "decisionDate": "2026-12-18",
-    "reviewDate": "2027-06-18",
+    "decisionDate": "2026-12-30",
+    "reviewDate": "2027-06-30",
     "status": "DECIDED"
   }'
 ```
 
-Review it later:
+### Example: record the outcome
 ```bash
 curl -X PATCH http://localhost:8080/api/decisions/1/review \
   -H "Content-Type: application/json" \
-  -d '{"actualOutcome":"Great move","lessonsLearned":"Negotiate salary earlier","outcomeRating":4}'
+  -d '{
+    "actualOutcome": "Great move, learned a lot",
+    "lessonsLearned": "Negotiate salary earlier",
+    "outcomeRating": 4
+  }'
 ```
 
-Validation errors return `400` with field details; unknown ids return `404`.
+### Error responses
+| Code | Meaning |
+|------|---------|
+| `400` | Validation failed, with details for each field |
+| `404` | Decision not found |
+| `500` | Unexpected server error |
 
-## Postman
-Import `postman/Clarus.postman_collection.json` (uses `{{baseUrl}}` = `http://localhost:8080`).
-Run **Create Decision** first – it stores `decisionId` for the other requests.
+## 🗄️ Database
 
-## Swagger UI
-http://localhost:8080/swagger-ui.html
+Tables are created automatically by Hibernate (`ddl-auto=update`). The `decisions` table stores:
 
-## License
-MIT
+| Column | Description |
+|--------|-------------|
+| `id` | Primary key |
+| `title`, `description`, `category` | What the decision is about |
+| `options_considered`, `chosen_option`, `rationale` | The reasoning |
+| `expected_outcome`, `confidence_level` | Your expectation (1–10 confidence) |
+| `decision_date`, `review_date` | Key dates |
+| `status` | `PENDING`, `DECIDED`, `REVIEWED` or `REVERSED` |
+| `actual_outcome`, `lessons_learned`, `outcome_rating` | Filled in at review (1–5 rating) |
+| `created_at`, `updated_at` | Set automatically |
+
+## 📬 Postman
+
+Import `postman/Clarus.postman_collection.json` into Postman. Run **Create Decision** first, since it saves the new id for the other requests.
+
+## 🔮 Future Improvements
+
+- User accounts and login, so each person has a private journal
+- Email reminders when a review date arrives
+- Charts showing how well your decisions turn out over time
+- Tags and file attachments
+
+## 👩‍💻 Author
+
+**Jyotsana**
+GitHub: [@jyotsana20](https://github.com/jyotsana20)
+
+## 📄 License
+
+This project is licensed under the MIT License.
